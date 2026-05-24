@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ziyrak - Ovozli Yordamchi</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Marked.js for Premium Markdown Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #030712;
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Siri-Style Dynamic Glow Mesh Background */
+        .gradient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background-color: #030712;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        
+        :root {
+            /* Idle Orbs */
+            --orb-1-idle: #38bdf8;
+            --orb-2-idle: #818cf8;
+            --orb-3-idle: #c084fc;
+            
+            /* Listening Orbs */
+            --orb-1-listening: #f43f5e;
+            --orb-2-listening: #ec4899;
+            
+            /* Thinking Orbs */
+            --orb-1-thinking: #a855f7;
+            --orb-2-thinking: #6366f1;
+            --orb-3-thinking: #3b82f6;
+            
+            /* Speaking Orbs */
+            --orb-1-speaking: #10b981;
+            --orb-2-speaking: #06b6d4;
+        }
+
+        .glowing-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.12;
+            transition: all 2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .orb-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--orb-1-idle) 0%, transparent 70%);
+            top: -10%;
+            left: -10%;
+            animation: float-orb-1 25s infinite alternate ease-in-out;
+        }
+        
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--orb-2-idle) 0%, transparent 70%);
+            bottom: -10%;
+            right: -10%;
+            animation: float-orb-2 30s infinite alternate ease-in-out;
+        }
+        
+        .orb-3 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--orb-3-idle) 0%, transparent 70%);
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: float-orb-3 20s infinite alternate ease-in-out;
+        }
+        
+        /* Dynamic States */
+        body.listening .glowing-orb {
+            opacity: 0.28;
+            filter: blur(80px);
+        }
+        body.listening .orb-1 {
+            background: radial-gradient(circle, var(--orb-1-listening) 0%, transparent 70%);
+        }
+        body.listening .orb-2 {
+            background: radial-gradient(circle, var(--orb-2-listening) 0%, transparent 70%);
+        }
+        
+        body.thinking .glowing-orb {
+            opacity: 0.24;
+            filter: blur(90px);
+        }
+        body.thinking .orb-1 {
+            background: radial-gradient(circle, var(--orb-1-thinking) 0%, transparent 70%);
+        }
+        body.thinking .orb-2 {
+            background: radial-gradient(circle, var(--orb-2-thinking) 0%, transparent 70%);
+        }
+        body.thinking .orb-3 {
+            background: radial-gradient(circle, var(--orb-3-thinking) 0%, transparent 70%);
+        }
+        
+        body.speaking .glowing-orb {
+            opacity: 0.22;
+            filter: blur(80px);
+        }
+        body.speaking .orb-1 {
+            background: radial-gradient(circle, var(--orb-1-speaking) 0%, transparent 70%);
+            animation-duration: 10s;
+        }
+        body.speaking .orb-2 {
+            background: radial-gradient(circle, var(--orb-2-speaking) 0%, transparent 70%);
+            animation-duration: 12s;
+        }
+        
+        @keyframes float-orb-1 {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(120px, 80px) scale(1.15); }
+            100% { transform: translate(-80px, 150px) scale(0.9); }
+        }
+        
+        @keyframes float-orb-2 {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-140px, -60px) scale(0.85); }
+            100% { transform: translate(90px, -180px) scale(1.1); }
+        }
+        
+        @keyframes float-orb-3 {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-30%, -70%) scale(1.25); }
+            100% { transform: translate(-70%, -30%) scale(0.75); }
+        }
+        
+        @keyframes wake-pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.5); }
+            70% { transform: scale(1.2); box-shadow: 0 0 0 6px rgba(56, 189, 248, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            z-index: 5;
+        }
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            background: linear-gradient(45deg, #38bdf8, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 20px rgba(56, 189, 248, 0.15);
+        }
+        .header p {
+            color: #94a3b8;
+            font-size: 1.05rem;
+            margin-top: 8px;
+            font-weight: 300;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            z-index: 5;
+        }
+        
+        .wave-container {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .circle-btn {
+            width: 100px; height: 100px; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(16px);
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .circle-btn:hover {
+            transform: scale(1.05);
+            border-color: rgba(56, 189, 248, 0.5);
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.3);
+        }
+        .circle-btn svg {
+            width: 38px;
+            height: 38px;
+            fill: #38bdf8;
+            transition: fill 0.3s;
+        }
+        
+        .wave {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #22d3ee, #818cf8, #c084fc);
+            opacity: 0;
+            width: 100px;
+            height: 100px;
+            z-index: 1;
+            transition: transform 0.3s;
+        }
+        
+        .listening .wave-1 { animation: siri-pulse 2s infinite ease-in-out; opacity: 0.3; filter: blur(4px); }
+        .listening .wave-2 { animation: siri-pulse 2s infinite ease-in-out 0.4s; opacity: 0.2; filter: blur(8px); }
+        .listening .wave-3 { animation: siri-pulse 2s infinite ease-in-out 0.8s; opacity: 0.15; filter: blur(12px); }
+        .listening .circle-btn svg { fill: #f43f5e; }
+        .listening .circle-btn {
+            border-color: rgba(244, 63, 94, 0.4);
+            box-shadow: 0 0 30px rgba(244, 63, 94, 0.25);
+        }
+        
+        @keyframes siri-pulse {
+            0% { transform: scale(1); opacity: 0.4; }
+            50% { transform: scale(2.4); opacity: 0.05; }
+            100% { transform: scale(1); opacity: 0.4; }
+        }
+        
+        .status-box {
+            position: relative;
+            max-width: 800px;
+            width: 95%;
+            background: rgba(15, 23, 42, 0.45);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            margin-bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            z-index: 5;
+            transition: all 0.3s ease;
+        }
+        
+        .user-speech {
+            color: #94a3b8;
+            font-style: italic;
+            margin-bottom: 15px;
+            font-size: 1.15rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 12px;
+        }
+        
+        .ziyrak-speech {
+            color: #e2e8f0;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            text-align: left;
+        }
+        
+        /* Rendered Markdown Styling */
+        .ziyrak-speech h1, .ziyrak-speech h2, .ziyrak-speech h3 {
+            color: #38bdf8;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .ziyrak-speech h1 { font-size: 1.6rem; }
+        .ziyrak-speech h2 { font-size: 1.4rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px; }
+        .ziyrak-speech h3 { font-size: 1.2rem; }
+        
+        .ziyrak-speech p {
+            margin-bottom: 12px;
+            color: #cbd5e1;
+        }
+        
+        .ziyrak-speech strong {
+            color: #f8fafc;
+            font-weight: 600;
+        }
+        
+        .ziyrak-speech ul, .ziyrak-speech ol {
+            margin-left: 24px;
+            margin-bottom: 15px;
+        }
+        .ziyrak-speech li {
+            margin-bottom: 6px;
+            color: #cbd5e1;
+        }
+        .ziyrak-speech li strong {
+            color: #38bdf8;
+        }
+        
+        .ziyrak-speech pre {
+            background: #0b0f19;
+            padding: 16px;
+            border-radius: 12px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.95rem;
+            overflow-x: auto;
+            margin: 15px 0;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+        }
+        .ziyrak-speech code {
+            font-family: 'Fira Code', monospace;
+            background: rgba(255, 255, 255, 0.07);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: #f472b6;
+        }
+        .ziyrak-speech pre code {
+            background: none;
+            padding: 0;
+            font-size: 0.95rem;
+            color: #e2e8f0;
+        }
+        
+        .ziyrak-speech blockquote {
+            border-left: 4px solid #818cf8;
+            background: rgba(129, 140, 248, 0.05);
+            padding: 12px 20px;
+            margin: 15px 0;
+            font-style: italic;
+            color: #94a3b8;
+            border-radius: 0 12px 12px 0;
+        }
+        
+        .ziyrak-speech table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .ziyrak-speech th, .ziyrak-speech td {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 10px 14px;
+            text-align: left;
+        }
+        .ziyrak-speech th {
+            background: rgba(56, 189, 248, 0.1);
+            color: #38bdf8;
+            font-weight: 600;
+        }
+        .ziyrak-speech tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        
+        .ziyrak-speech a {
+            color: #38bdf8;
+            text-decoration: none;
+            border-bottom: 1px dashed rgba(56, 189, 248, 0.5);
+            transition: all 0.2s;
+        }
+        .ziyrak-speech a:hover {
+            color: #7dd3fc;
+            border-bottom-style: solid;
+        }
+
+        /* Quick Reply Action Buttons (Phase 3) */
+        .quick-reply-btn:hover {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(129, 140, 248, 0.08)) !important;
+            border-color: rgba(56, 189, 248, 0.35) !important;
+            color: #fff !important;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.12);
+        }
+        .quick-reply-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Dynamic Widget Styles (Phase 5) */
+        @keyframes slide-up {
+            from { transform: translateY(12px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .glass-widget {
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 22px;
+            margin-top: 20px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slide-up 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.3s ease;
+        }
+        
+        .glass-widget:hover {
+            border-color: rgba(56, 189, 248, 0.3);
+            box-shadow: 0 10px 40px rgba(56, 189, 248, 0.08);
+        }
+        
+        .weather-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+        
+        .weather-temp-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .weather-temp {
+            font-size: 3.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-feature-settings: "tnum";
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
+        }
+        
+        .weather-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 18px;
+        }
+        
+        .weather-detail-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+        
+        .weather-detail-item span {
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .currency-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 14px;
+            width: 100%;
+        }
+        
+        .currency-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .currency-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(56, 189, 248, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.05);
+        }
+        
+        .currency-flag {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .currency-ccy {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #94a3b8;
+            letter-spacing: 1.5px;
+            margin-bottom: 6px;
+        }
+        
+        .currency-rate {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #f8fafc;
+            margin-bottom: 6px;
+        }
+        
+        .currency-diff {
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        
+        .diff-up {
+            color: #10b981;
+        }
+        
+        .diff-down {
+            color: #ef4444;
+        }
+
+        /* Settings Button & Modal (Phase 6) */
+        #settings-toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.08) !important;
+            border-color: rgba(56, 189, 248, 0.3) !important;
+            transform: rotate(30deg);
+        }
+        
+        #settings-toggle-btn:active {
+            transform: scale(0.92) rotate(10deg);
+        }
+        
+        .settings-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(3, 7, 18, 0.6);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .settings-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .settings-modal {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 28px;
+            width: 90%;
+            max-width: 440px;
+            padding: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transform: scale(0.9) translateY(20px);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .settings-overlay.active .settings-modal {
+            transform: scale(1) translateY(0);
+        }
+        
+        .settings-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding-bottom: 15px;
+            margin-bottom: 22px;
+        }
+        
+        .settings-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .settings-close-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+        }
+        
+        .settings-close-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .settings-section {
+            margin-bottom: 24px;
+        }
+        
+        .settings-section-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #94a3b8;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+        
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .theme-btn {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 14px 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #cbd5e1;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .theme-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .theme-btn.active {
+            background: rgba(56, 189, 248, 0.08);
+            border-color: rgba(56, 189, 248, 0.4);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.15);
+        }
+        
+        .theme-bubble {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .slider-group {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .slider-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+        
+        .slider-val {
+            font-weight: 700;
+            color: #38bdf8;
+            font-feature-settings: "tnum";
+        }
+        
+        .premium-slider {
+            width: 100%;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            height: 6px;
+            border-radius: 3px;
+            outline: none;
+            transition: all 0.2s;
+        }
+        
+        .premium-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+            transition: transform 0.1s, background-color 0.2s;
+        }
+        
+        .premium-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #7dd3fc;
+        }
+    </style>
+</head>
+<body>
+    <!-- Siri-style Glowing Mesh Background Orbs -->
+    <div class="gradient-bg">
+        <div class="glowing-orb orb-1"></div>
+        <div class="glowing-orb orb-2"></div>
+        <div class="glowing-orb orb-3"></div>
+    </div>
+
+    <div class="header" style="display: flex; flex-direction: column; align-items: center;">
+        <h1>ZIYRAK</h1>
+        <p>O‘zbek tilidagi aqlli ovozli yordamchi</p>
+        <div id="wake-word-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 500; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.2); color: #38bdf8; transition: all 0.3s; margin-top: 12px; cursor: pointer; backdrop-filter: blur(8px);">
+            <span style="width: 8px; height: 8px; border-radius: 50%; background-color: #38bdf8; display: inline-block; animation: wake-pulse 2s infinite;"></span>
+            <span>Ziyrak Ovozli Faol</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="wave-container" id="interaction-box">
+            <canvas id="canvas" style="position: absolute; width: 300px; height: 300px; top: 0; left: 0; pointer-events: none; z-index: 2;"></canvas>
+            <div class="wave wave-1"></div>
+            <div class="wave wave-2"></div>
+            <div class="wave wave-3"></div>
+            <button class="circle-btn" id="start-btn">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.42 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.3 6-6.72h-1.7z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="status-box">
+        <!-- Settings toggle button (Phase 6) -->
+        <button id="settings-toggle-btn" title="Ziyrak Sozlamalari" style="position: absolute; top: 15px; left: 15px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); cursor: pointer; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; backdrop-filter: blur(8px); transition: all 0.2s;">
+            <svg viewBox="0 0 24 24" style="width: 20px; height: 20px; fill: #94a3b8; transition: fill 0.2s;">
+                <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+            </svg>
+        </button>
+
+        <!-- Speaker control button -->
+        <button id="voice-toggle-btn" title="Ovozli javobni yoqish/o'chirish" style="position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); cursor: pointer; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; backdrop-filter: blur(8px); transition: all 0.2s;">
+            <svg id="volume-icon" viewBox="0 0 24 24" style="width: 20px; height: 20px; fill: #38bdf8; transition: fill 0.2s;">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+            </svg>
+        </button>
+
+        <div class="user-speech" id="user-text"></div>
+        <div class="ziyrak-speech" id="ziyrak-text">Faollashtirish uchun tugmani bosing yoki yozing...</div>
+        
+        <!-- Widgets Container (Phase 5) -->
+        <div id="widgets-container" style="display: none; width: 100%;"></div>
+        
+        <!-- Quick Action Shortcuts Tray (Phase 3) -->
+        <div class="quick-replies-container" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; width: 100%; justify-content: center; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px;">
+            <button class="quick-reply-btn" data-command="Musiqa qo'y" style="display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); color: #cbd5e1; font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); backdrop-filter: blur(8px);">
+                <span>🎵</span> Musiqa qo'yish
+            </button>
+            <button class="quick-reply-btn" data-command="10 sekunddan keyin dori ichishni eslat" style="display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); color: #cbd5e1; font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); backdrop-filter: blur(8px);">
+                <span>🔔</span> Eslatma o'rnatish
+            </button>
+            <button class="quick-reply-btn" data-command="Telegramdan Abdurashidga Salom deb xabar yoz" style="display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); color: #cbd5e1; font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); backdrop-filter: blur(8px);">
+                <span>💬</span> Telegram xabar
+            </button>
+            <button class="quick-reply-btn" data-command="Ziyrak nima qila oladi?" style="display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); color: #cbd5e1; font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); backdrop-filter: blur(8px);">
+                <span>🤖</span> Ziyrak haqida
+            </button>
+        </div>
+        
+        <div style="margin-top: 15px; display: flex; gap: 10px; width: 100%;">
+            <input type="text" id="manual-input" placeholder="Buyruqni shu yerga yozishingiz ham mumkin..." 
+                   style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.5); color: white; font-size: 1rem; outline: none;">
+            <button id="send-btn" style="padding: 12px 20px; border-radius: 8px; border: none; background: #38bdf8; color: white; font-weight: bold; cursor: pointer; transition: 0.2s;">Yuborish</button>
+        </div>
+    </div>
+
+    <!-- Premium Floating Documentation Button -->
+    <button id="doc-toggle-btn" title="Ishlatish yo'riqnomasi va Hujjatlar" style="position: fixed; top: 20px; left: 20px; z-index: 100; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(56, 189, 248, 0.25); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; border-radius: 30px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 4px 20px rgba(56, 189, 248, 0.15); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); color: #38bdf8; font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.9rem;">
+        <svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: #38bdf8;">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+        </svg>
+        <span>Doc</span>
+    </button>
+
+    <!-- Premium Documentation Modal Overlay -->
+    <div class="doc-overlay" id="doc-overlay" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(3, 7, 12, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 1000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
+        <div class="doc-modal" style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 28px; width: 95%; max-width: 700px; max-height: 85vh; padding: 35px; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6); display: flex; flex-direction: column; transform: scale(0.9) translateY(20px); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative; overflow: hidden;">
+            
+            <!-- Close Button -->
+            <button class="doc-close-btn" id="doc-close-btn" style="position: absolute; top: 25px; right: 25px; background: none; border: none; color: #94a3b8; font-size: 1.8rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%;">&times;</button>
+            
+            <!-- Title -->
+            <div style="margin-bottom: 25px;">
+                <h2 style="font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 1px; display: flex; align-items: center; gap: 10px;">
+                    📚 ZIYRAK — Yo'riqnoma va Hujjatlar
+                </h2>
+                <p style="color: #94a3b8; font-size: 0.95rem; margin-top: 5px;">O'zbek tilidagi aqlli va ko'p funksiyali ovozli yordamchi tizimi.</p>
+            </div>
+
+            <!-- Tab Headers -->
+            <div class="doc-tabs" style="display: flex; gap: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); padding-bottom: 12px; margin-bottom: 20px; overflow-x: auto; scrollbar-width: none;">
+                <button class="doc-tab-btn active" data-tab="tab-about" style="padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); background: rgba(255,255,255,0.02); color: #cbd5e1; font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap;">🤖 Ziyrak haqida</button>
+                <button class="doc-tab-btn" data-tab="tab-features" style="padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); background: rgba(255,255,255,0.02); color: #cbd5e1; font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap;">🚀 Imkoniyatlar</button>
+                <button class="doc-tab-btn" data-tab="tab-guide" style="padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); background: rgba(255,255,255,0.02); color: #cbd5e1; font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap;">🛠️ Ishlatish yo'li</button>
+                <button class="doc-tab-btn" data-tab="tab-suggestions" style="padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); background: rgba(255,255,255,0.02); color: #cbd5e1; font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap;">💡 Takliflarimiz</button>
+            </div>
+
+            <!-- Tab Contents Wrapper -->
+            <div class="doc-content-wrapper" style="overflow-y: auto; flex: 1; padding-right: 5px; scrollbar-width: thin; scrollbar-color: rgba(56,189,248,0.2) transparent;">
+                
+                <!-- Tab 1: About -->
+                <div class="doc-tab-content active" id="tab-about" style="display: block; line-height: 1.6;">
+                    <p style="color: #cbd5e1; margin-bottom: 16px;">
+                        <strong>Ziyrak</strong> — o'zbek tili uchun maxsus ishlab chiqilgan, ilg'or sun'iy intellekt modellariga (Claude 3.5 Sonnet) va eng yangi bepul Neural TTS texnologiyalariga asoslangan to'liq ovozli shaxsiy virtual yordamchi. U sizning ovozli va yozma buyruqlaringizni tahlil qiladi va tizim amallarini tezkorlik bilan bajaradi.
+                    </p>
+                    <div style="background: rgba(56, 189, 248, 0.04); border: 1px solid rgba(56, 189, 248, 0.15); border-radius: 16px; padding: 18px; margin-bottom: 20px;">
+                        <h4 style="color: #38bdf8; font-size: 1.05rem; font-weight: 700; margin-bottom: 8px;">ℹ️ Loyiha ma'lumotlari:</h4>
+                        <ul style="list-style: none; padding-left: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 0.95rem; color: #cbd5e1;">
+                            <li>👤 <strong>Asoschisi:</strong> Abdurashid</li>
+                            <li>📅 <strong>Yaratilgan vaqti:</strong> May, 2026-yil</li>
+                            <li>⚙️ <strong>Backend:</strong> FastAPI (Python 3.14)</li>
+                            <li>🎨 <strong>Frontend:</strong> Siri-Style Glassmorphism UI</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Features -->
+                <div class="doc-tab-content" id="tab-features" style="display: none; line-height: 1.6;">
+                    <h4 style="color: #38bdf8; font-size: 1.1rem; font-weight: 700; margin-bottom: 12px;">Ziyrak nimalarga qodir?</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 0.95rem; color: #cbd5e1;">
+                        <div style="background: rgba(255,255,255,0.02); padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.04);">
+                            🚀 <strong>Tezkor Ovozli Mulot</strong><br>Uzbek tili uchun eng ravon va tabiiy gapiradigan bepul Neural TTS texnologiyasi.
+                        </div>
+                        <div style="background: rgba(255,255,255,0.02); padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.04);">
+                            💬 <strong>Telegram Integratsiyasi</strong><br>Telegramdan kontaktlaringizga matnli xabarlarni ovozli buyruq orqali to'g'ridan-to'g'ri yuborish.
+                        </div>
+                        <div style="background: rgba(255,255,255,0.02); padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.04);">
+                            🌦️ <strong>Ob-havo & Kurslar</strong><br>Markaziy Bankning rasmiy valyuta kurslari hamda dunyo shaharlari ob-havosini ko'rish.
+                        </div>
+                        <div style="background: rgba(255,255,255,0.02); padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.04);">
+                            💻 <strong>Kompyuterni Boshqarish</strong><br>Ilovalarni ochish, tizim buyruqlarini bajarish, fayllarni yaratish va saralash.
+                        </div>
+                        <div style="background: rgba(255,255,255,0.02); padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.04);">
+                            🔍 <strong>Internetdan Qidiruv</strong><br>DuckDuckGo va AI yordamida eng so'nggi xabarlar hamda faktlarni tezkor izlab topish.
+                        </div>
+                        <div style="background: rgba(255,255,255,0.02); padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.04);">
+                            ⏰ <strong>Budilnik & Eslatmalar</strong><br>Kelajakdagi muhim amallar uchun vaqtli eslatma va ovozli budilniklar qo'yish.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: User Guide -->
+                <div class="doc-tab-content" id="tab-guide" style="display: none; line-height: 1.6;">
+                    <h4 style="color: #38bdf8; font-size: 1.1rem; font-weight: 700; margin-bottom: 12px;">Qanday ishlatiladi?</h4>
+                    <ol style="margin-left: 20px; color: #cbd5e1; font-size: 0.95rem; display: flex; flex-direction: column; gap: 10px;">
+                        <li><strong>Ovozli Muloqot:</strong> O'rtadagi mikrofon belgisini bosing va masalan, <em>"Toshkentda ob-havo qanaqa?"</em> yoki <em>"Dollar kursi qancha bo'ldi?"</em> deb so'rang.</li>
+                        <li><strong>Ovozli Faollashtirish (Wake-word):</strong> Istalgan vaqtda shunchaki <strong>"Hey Ziyrak"</strong> yoki <strong>"Ziyrak"</strong> deb chaqiring, u avtomatik ravishda eshitishni boshlaydi!</li>
+                        <li><strong>Yozma Muloqot:</strong> Pastki maydonga xabar yozib Enter yoki Yuborish tugmasini bosishingiz mumkin.</li>
+                        <li><strong>Tizim Sozlamalari:</strong> Pastdagi vites ⚙️ belgisi orqali vizual Siri mavzularini o'zgartiring, ovoz tezligi hamda balandligini moslang.</li>
+                    </ol>
+                </div>
+
+                <!-- Tab 4: Suggestions -->
+                <div class="doc-tab-content" id="tab-suggestions" style="display: none; line-height: 1.6;">
+                    <h4 style="color: #38bdf8; font-size: 1.1rem; font-weight: 700; margin-bottom: 12px;">💡 Kelajak uchun bizning takliflarimiz:</h4>
+                    <ul style="margin-left: 20px; color: #cbd5e1; font-size: 0.95rem; display: flex; flex-direction: column; gap: 10px;">
+                        <li><strong>Uyli aqlli tizimlar integratsiyasi (Smart Home):</strong> Ziyrak orqali kelajakda xonadoningizdagi chiroqlar, televizor va konditsionerlarni ovozli buyruq yordamida boshqarish.</li>
+                        <li><strong>Offline rejim:</strong> Ba'zi asosiy buyruqlar va matnli modellarni butunlay offline (internetsiz) kompyuterning o'zida ishlashini ta'minlash (Local LLM yordamida).</li>
+                        <li><strong>Ziyrak Telegram Bot:</strong> Ziyrakning to'laqonli imkoniyatlarini smartfon orqali boshqarish uchun maxsus Telegram botni ishga tushirish.</li>
+                        <li><strong>Ovozli xabar jo'natish:</strong> Telegramdan nafaqat matnli xabarlar, balki Ziyrak ovozi bilan yozilgan audio xabarlarni jo'natish imkoniyatini yaratish.</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal Overlay (Phase 6) -->
+    <div class="settings-overlay" id="settings-overlay">
+        <div class="settings-modal">
+            <div class="settings-header">
+                <span class="settings-title">Ziyrak Sozlamalari</span>
+                <button class="settings-close-btn" id="settings-close-btn">&times;</button>
+            </div>
+            
+            <div class="settings-section">
+                <div class="settings-section-title">🎨 Vizual Mavzu</div>
+                <div class="theme-grid">
+                    <button class="theme-btn active" data-theme="siri">
+                        <div class="theme-bubble" style="background: linear-gradient(135deg, #38bdf8, #818cf8);"></div>
+                        <span>Siri Original</span>
+                    </button>
+                    <button class="theme-btn" data-theme="aurora">
+                        <div class="theme-bubble" style="background: linear-gradient(135deg, #10b981, #06b6d4);"></div>
+                        <span>Aurora Green</span>
+                    </button>
+                    <button class="theme-btn" data-theme="sunset">
+                        <div class="theme-bubble" style="background: linear-gradient(135deg, #ef4444, #f97316);"></div>
+                        <span>Sunset Fire</span>
+                    </button>
+                    <button class="theme-btn" data-theme="purple">
+                        <div class="theme-bubble" style="background: linear-gradient(135deg, #d946ef, #8b5cf6);"></div>
+                        <span>Purple Space</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="settings-section" style="margin-bottom: 10px;">
+                <div class="settings-section-title">🎙️ Ovoz Sozlamalari</div>
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <span>Tezlik (Speech Rate)</span>
+                        <span class="slider-val" id="rate-val">1.0x</span>
+                    </div>
+                    <input type="range" class="premium-slider" id="rate-slider" min="0.5" max="2.0" step="0.1" value="1.0">
+                </div>
+                
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <span>Balandlik (Speech Volume)</span>
+                        <span class="slider-val" id="volume-val">100%</span>
+                    </div>
+                    <input type="range" class="premium-slider" id="volume-slider" min="0" max="1" step="0.05" value="1">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const startBtn = document.getElementById('start-btn');
+        const interactionBox = document.getElementById('interaction-box');
+        const userTextDiv = document.getElementById('user-text');
+        const ziyrakTextDiv = document.getElementById('ziyrak-text');
+        const manualInput = document.getElementById('manual-input');
+        const sendBtn = document.getElementById('send-btn');
+        const widgetsContainer = document.getElementById('widgets-container');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Settings References (Phase 6)
+        const settingsToggleBtn = document.getElementById('settings-toggle-btn');
+        const settingsOverlay = document.getElementById('settings-overlay');
+        const settingsCloseBtn = document.getElementById('settings-close-btn');
+        const rateSlider = document.getElementById('rate-slider');
+        const rateVal = document.getElementById('rate-val');
+        const volumeSlider = document.getElementById('volume-slider');
+        const volumeVal = document.getElementById('volume-val');
+        const themeBtns = document.querySelectorAll('.theme-btn');
+
+        // Visual Themes (Phase 6)
+        const themes = {
+            siri: {
+                '--orb-1-idle': '#38bdf8', '--orb-2-idle': '#818cf8', '--orb-3-idle': '#c084fc',
+                '--orb-1-listening': '#f43f5e', '--orb-2-listening': '#ec4899',
+                '--orb-1-thinking': '#a855f7', '--orb-2-thinking': '#6366f1', '--orb-3-thinking': '#3b82f6',
+                '--orb-1-speaking': '#10b981', '--orb-2-speaking': '#06b6d4'
+            },
+            aurora: {
+                '--orb-1-idle': '#10b981', '--orb-2-idle': '#059669', '--orb-3-idle': '#34d399',
+                '--orb-1-listening': '#22d3ee', '--orb-2-listening': '#06b6d4',
+                '--orb-1-thinking': '#a7f3d0', '--orb-2-thinking': '#34d399', '--orb-3-thinking': '#059669',
+                '--orb-1-speaking': '#65a30d', '--orb-2-speaking': '#84cc16'
+            },
+            sunset: {
+                '--orb-1-idle': '#f97316', '--orb-2-idle': '#ef4444', '--orb-3-idle': '#eab308',
+                '--orb-1-listening': '#f43f5e', '--orb-2-listening': '#fda4af',
+                '--orb-1-thinking': '#fca5a5', '--orb-2-thinking': '#f97316', '--orb-3-thinking': '#ef4444',
+                '--orb-1-speaking': '#ea580c', '--orb-2-speaking': '#f59e0b'
+            },
+            purple: {
+                '--orb-1-idle': '#d946ef', '--orb-2-idle': '#8b5cf6', '--orb-3-idle': '#ec4899',
+                '--orb-1-listening': '#f472b6', '--orb-2-listening': '#f43f5e',
+                '--orb-1-thinking': '#c084fc', '--orb-2-thinking': '#a855f7', '--orb-3-thinking': '#818cf8',
+                '--orb-1-speaking': '#4f46e5', '--orb-2-speaking': '#6366f1'
+            }
+        };
+
+        function applyTheme(themeKey) {
+            const theme = themes[themeKey] || themes.siri;
+            Object.keys(theme).forEach(key => {
+                document.documentElement.style.setProperty(key, theme[key]);
+            });
+            themeBtns.forEach(btn => {
+                if (btn.getAttribute('data-theme') === themeKey) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            localStorage.setItem('ziyrakTheme', themeKey);
+        }
+
+        // Settings Listeners
+        settingsToggleBtn.addEventListener('click', () => {
+            settingsOverlay.classList.add('active');
+        });
+        settingsCloseBtn.addEventListener('click', () => {
+            settingsOverlay.classList.remove('active');
+        });
+        settingsOverlay.addEventListener('click', (e) => {
+            if (e.target === settingsOverlay) {
+                settingsOverlay.classList.remove('active');
+            }
+        });
+
+        // Documentation Modal Listeners
+        const docToggleBtn = document.getElementById('doc-toggle-btn');
+        const docOverlay = document.getElementById('doc-overlay');
+        const docCloseBtn = document.getElementById('doc-close-btn');
+        const docTabBtns = document.querySelectorAll('.doc-tab-btn');
+        const docTabContents = document.querySelectorAll('.doc-tab-content');
+
+        docToggleBtn.addEventListener('click', () => {
+            docOverlay.style.opacity = '1';
+            docOverlay.style.pointerEvents = 'auto';
+            docOverlay.querySelector('.doc-modal').style.transform = 'scale(1) translateY(0)';
+        });
+
+        function closeDocModal() {
+            docOverlay.style.opacity = '0';
+            docOverlay.style.pointerEvents = 'none';
+            docOverlay.querySelector('.doc-modal').style.transform = 'scale(0.9) translateY(20px)';
+        }
+
+        docCloseBtn.addEventListener('click', closeDocModal);
+        docOverlay.addEventListener('click', (e) => {
+            if (e.target === docOverlay) closeDocModal();
+        });
+
+        // Interactive Documentation Tab Switching
+        docTabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active classes
+                docTabBtns.forEach(b => b.classList.remove('active'));
+                docTabBtns.forEach(b => b.style.background = 'rgba(255,255,255,0.02)');
+                docTabBtns.forEach(b => b.style.borderColor = 'rgba(255,255,255,0.05)');
+                docTabBtns.forEach(b => b.style.color = '#cbd5e1');
+                
+                docTabContents.forEach(c => c.style.display = 'none');
+
+                // Add active to current
+                btn.classList.add('active');
+                btn.style.background = 'rgba(56, 189, 248, 0.08)';
+                btn.style.borderColor = 'rgba(56, 189, 248, 0.4)';
+                btn.style.color = '#fff';
+
+                const targetTab = btn.getAttribute('data-tab');
+                const contentDiv = document.getElementById(targetTab);
+                if (contentDiv) {
+                    contentDiv.style.display = 'block';
+                    contentDiv.style.animation = 'slide-up 0.4s ease-out';
+                }
+            });
+        });
+
+        themeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const themeKey = btn.getAttribute('data-theme');
+                applyTheme(themeKey);
+            });
+        });
+
+        rateSlider.addEventListener('input', () => {
+            const val = rateSlider.value;
+            rateVal.innerText = val + 'x';
+            localStorage.setItem('ziyrakSpeechRate', val);
+        });
+
+        volumeSlider.addEventListener('input', () => {
+            const val = volumeSlider.value;
+            volumeVal.innerText = Math.round(val * 100) + '%';
+            localStorage.setItem('ziyrakSpeechVolume', val);
+        });
+
+        // Initialize settings
+        const initialTheme = localStorage.getItem('ziyrakTheme') || 'siri';
+        applyTheme(initialTheme);
+        
+        const initialRate = localStorage.getItem('ziyrakSpeechRate') || '1.0';
+        rateSlider.value = initialRate;
+        rateVal.innerText = initialRate + 'x';
+        
+        const initialVolume = localStorage.getItem('ziyrakSpeechVolume') || '1.0';
+        volumeSlider.value = initialVolume;
+        volumeVal.innerText = Math.round(initialVolume * 100) + '%';
+
+        // Visualizer variables
+        let audioContext, analyser, dataArray, sourceNode, animationId, audioStream;
+
+        canvas.width = 300;
+        canvas.height = 300;
+
+        async function startVisualizer() {
+            try {
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    analyser = audioContext.createAnalyser();
+                    analyser.fftSize = 64;
+                }
+                
+                audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                sourceNode = audioContext.createMediaStreamSource(audioStream);
+                sourceNode.connect(analyser);
+                
+                const bufferLength = analyser.frequencyBinCount;
+                dataArray = new Uint8Array(bufferLength);
+                
+                drawVisualizer();
+            } catch (err) {
+                console.error("Visualizer ulanish xatosi:", err);
+            }
+        }
+
+        function stopVisualizer() {
+            if (animationId) cancelAnimationFrame(animationId);
+            if (sourceNode) sourceNode.disconnect();
+            if (audioStream) {
+                audioStream.getTracks().forEach(track => track.stop());
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawVisualizer() {
+            animationId = requestAnimationFrame(drawVisualizer);
+            analyser.getByteFrequencyData(dataArray);
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const width = canvas.width;
+            const height = canvas.height;
+            const centerX = width / 2;
+            const centerY = height / 2;
+            
+            let sum = 0;
+            for (let i = 0; i < dataArray.length; i++) {
+                sum += dataArray[i];
+            }
+            const average = sum / dataArray.length;
+            const volumeNormalized = average / 255.0; // 0 dan 1 gacha
+            
+            // 3 xil rangdagi Siri to'lqinlari
+            const waves = [
+                { color: 'rgba(34, 211, 238, 0.5)', speed: 0.1, amplitude: 60 * volumeNormalized, frequency: 0.05 },
+                { color: 'rgba(129, 140, 248, 0.4)', speed: -0.07, amplitude: 50 * volumeNormalized, frequency: 0.04 },
+                { color: 'rgba(192, 132, 252, 0.3)', speed: 0.15, amplitude: 40 * volumeNormalized, frequency: 0.06 }
+            ];
+            
+            const time = Date.now() * 0.05;
+            
+            waves.forEach(wave => {
+                ctx.beginPath();
+                ctx.strokeStyle = wave.color;
+                ctx.lineWidth = 3;
+                
+                const baseRadius = 65 + (volumeNormalized * 20);
+                
+                for (let angle = 0; angle <= Math.PI * 2 + 0.1; angle += 0.05) {
+                    const offset = Math.sin(angle * 6 + time * wave.speed) * (wave.amplitude + 2); // kichik tebranish bo'lsa ham tursin
+                    const r = baseRadius + offset;
+                    
+                    const x = centerX + Math.cos(angle) * r;
+                    const y = centerY + Math.sin(angle) * r;
+                    
+                    if (angle === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+                ctx.stroke();
+            });
+        }
+
+        function setBodyState(state) {
+            document.body.classList.remove('listening', 'thinking', 'speaking');
+            if (state !== 'idle') {
+                document.body.classList.add(state);
+            }
+            
+            // Manage wake word listening based on states
+            if (state === 'idle') {
+                startWakeWordListener();
+            } else {
+                stopWakeWordListener();
+            }
+        }
+
+        let wakeWordRecognizer = null;
+        let isWakeWordListening = false;
+
+        function updateWakeWordBadgeState(state) {
+            const badge = document.getElementById('wake-word-badge');
+            if (!badge) return;
+            const dot = badge.querySelector('span');
+            const label = badge.querySelectorAll('span')[1];
+            if (state === 'listening') {
+                badge.style.background = 'rgba(56, 189, 248, 0.08)';
+                badge.style.borderColor = 'rgba(56, 189, 248, 0.2)';
+                badge.style.color = '#38bdf8';
+                dot.style.backgroundColor = '#38bdf8';
+                dot.style.animation = 'wake-pulse 1.5s infinite';
+                label.innerText = 'Ziyrak Ovozli Faol';
+            } else {
+                badge.style.background = 'rgba(255, 255, 255, 0.02)';
+                badge.style.borderColor = 'rgba(255, 255, 255, 0.05)';
+                badge.style.color = '#94a3b8';
+                dot.style.backgroundColor = '#94a3b8';
+                dot.style.animation = 'none';
+                label.innerText = 'Ziyrak Kutmoqda';
+            }
+        }
+
+        function playActivationChime() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const playTone = (delay, freq, duration) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                    gain.gain.setValueAtTime(0, audioCtx.currentTime + delay);
+                    gain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + delay + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                    osc.start(audioCtx.currentTime + delay);
+                    osc.stop(audioCtx.currentTime + delay + duration);
+                };
+                playTone(0, 523.25, 0.15); // C5
+                playTone(0.08, 659.25, 0.25); // E5
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function startWakeWordListener() {
+            if (!wakeWordRecognizer) initWakeWordListener();
+            if (!wakeWordRecognizer || isWakeWordListening) return;
+            
+            isWakeWordListening = true;
+            updateWakeWordBadgeState('listening');
+            try {
+                wakeWordRecognizer.start();
+            } catch (e) {
+                console.error("Wake word start error:", e);
+            }
+        }
+
+        function stopWakeWordListener() {
+            if (!isWakeWordListening || !wakeWordRecognizer) return;
+            isWakeWordListening = false;
+            updateWakeWordBadgeState('sleeping');
+            try {
+                wakeWordRecognizer.stop();
+            } catch (e) {
+                console.error("Wake word stop error:", e);
+            }
+        }
+
+        function initWakeWordListener() {
+            if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) return;
+            
+            wakeWordRecognizer = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            wakeWordRecognizer.lang = 'uz-UZ';
+            wakeWordRecognizer.continuous = true;
+            wakeWordRecognizer.interimResults = true;
+
+            wakeWordRecognizer.onresult = (event) => {
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    const transcript = event.results[i][0].transcript.toLowerCase();
+                    console.log("Wake word candidate:", transcript);
+                    
+                    if (transcript.includes('ziyrak') || 
+                        transcript.includes('ziyraq') || 
+                        transcript.includes('jiyrak') || 
+                        transcript.includes('zira') || 
+                        transcript.includes('hey ziyrak') || 
+                        transcript.includes('ey ziyrak')) {
+                        
+                        console.log("Wake word triggered!");
+                        stopWakeWordListener();
+                        playActivationChime();
+                        
+                        setTimeout(() => {
+                            startBtn.click();
+                        }, 250);
+                        break;
+                    }
+                }
+            };
+
+            wakeWordRecognizer.onend = () => {
+                if (isWakeWordListening) {
+                    try {
+                        wakeWordRecognizer.start();
+                    } catch (e) {
+                        console.error("Restart wake word listener error:", e);
+                    }
+                }
+            };
+        }
+
+        // Initialize Wake-Word status click listener
+        document.getElementById('wake-word-badge').addEventListener('click', () => {
+            if (isWakeWordListening) {
+                stopWakeWordListener();
+            } else {
+                startWakeWordListener();
+            }
+        });
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'uz-UZ';
+        recognition.interimResults = false;
+ 
+        startBtn.addEventListener('click', () => {
+            window.speechSynthesis.cancel();
+            recognition.start();
+            interactionBox.classList.add('listening');
+            setBodyState('listening');
+            userTextDiv.innerText = "";
+            ziyrakTextDiv.innerText = "Sizni eshitmoqdaman...";
+            startVisualizer();
+        });
+ 
+        const voiceToggleBtn = document.getElementById('voice-toggle-btn');
+        const volumeIcon = document.getElementById('volume-icon');
+        let voiceEnabled = localStorage.getItem('ziyrakVoice') !== 'false';
+ 
+        // Preload voices
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.getVoices();
+            if (window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+            }
+        }
+ 
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+
+        function updateVoiceIcon() {
+            if (voiceEnabled) {
+                // Speaker ON SVG
+                volumeIcon.innerHTML = `<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>`;
+                volumeIcon.style.fill = "#38bdf8";
+                voiceToggleBtn.style.borderColor = "rgba(56, 189, 248, 0.3)";
+            } else {
+                // Speaker OFF SVG
+                volumeIcon.innerHTML = `<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.21.05-.42.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>`;
+                volumeIcon.style.fill = "#94a3b8";
+                voiceToggleBtn.style.borderColor = "rgba(255, 255, 255, 0.1)";
+            }
+        }
+        updateVoiceIcon();
+
+        let currentTtsAudio = null;
+
+        voiceToggleBtn.addEventListener('click', () => {
+            voiceEnabled = !voiceEnabled;
+            localStorage.setItem('ziyrakVoice', voiceEnabled);
+            updateVoiceIcon();
+            if (!voiceEnabled) {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+                if (currentTtsAudio) {
+                    currentTtsAudio.pause();
+                    currentTtsAudio = null;
+                }
+                setBodyState('idle');
+            }
+        });
+
+        function speakText(text) {
+            if (!voiceEnabled) {
+                setBodyState('idle');
+                return;
+            }
+            
+            // Cancel any native speech synthesis
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            
+            // Cancel any ongoing audio synthesis
+            if (currentTtsAudio) {
+                currentTtsAudio.pause();
+                currentTtsAudio = null;
+            }
+            
+            let cleanText = text
+                .replace(/[#*`_\[\]()\-+]/g, ' ')
+                .replace(/<[^>]*>/g, '')
+                .replace(/https?:\/\/\S+/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+                
+            if (!cleanText) {
+                setBodyState('idle');
+                return;
+            }
+            
+            try {
+                // Split text into chunks of maximum 180 characters (Google TTS limit is 200)
+                const chunks = [];
+                const words = cleanText.split(' ');
+                let currentChunk = "";
+                for (let word of words) {
+                    if ((currentChunk + " " + word).length > 180) {
+                        chunks.push(currentChunk.trim());
+                        currentChunk = word;
+                    } else {
+                        currentChunk += (currentChunk ? " " : "") + word;
+                    }
+                }
+                if (currentChunk.trim()) {
+                    chunks.push(currentChunk.trim());
+                }
+                
+                if (chunks.length > 0) {
+                    setBodyState('speaking');
+                    let chunkIndex = 0;
+                    
+                    function playNextChunk() {
+                        if (!voiceEnabled || chunkIndex >= chunks.length) {
+                            setBodyState('idle');
+                            currentTtsAudio = null;
+                            return;
+                        }
+                        
+                        // Layer 1: Microsoft Azure Neural TTS via FastAPI Ziyrak Backend
+                        const ttsUrl = `/api/tts?text=${encodeURIComponent(chunks[chunkIndex])}&voice=uz-UZ-NigoraNeural`;
+                        const audio = new Audio(ttsUrl);
+                        currentTtsAudio = audio;
+                        
+                        audio.volume = parseFloat(localStorage.getItem('ziyrakSpeechVolume') || '1.0');
+                        audio.playbackRate = parseFloat(localStorage.getItem('ziyrakSpeechRate') || '1.0');
+                        
+                        audio.onended = () => {
+                            chunkIndex++;
+                            playNextChunk();
+                        };
+                        
+                        audio.onerror = (e) => {
+                            console.log("Azure TTS unavailable, falling back to Google Translate TTS...");
+                            playGoogleTts(chunks[chunkIndex], () => {
+                                chunkIndex++;
+                                playNextChunk();
+                            });
+                        };
+                        
+                        audio.play().catch(err => {
+                            console.warn("Azure TTS play blocked, falling back to Google Translate TTS:", err);
+                            playGoogleTts(chunks[chunkIndex], () => {
+                                chunkIndex++;
+                                playNextChunk();
+                            });
+                        });
+                    }
+                    
+                    function playGoogleTts(textChunk, onFinished) {
+                        // Layer 2: Google Translate Uzbek TTS (Free & High Quality Client-side Fallback)
+                        const googleTtsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=uz&client=tw-ob&q=${encodeURIComponent(textChunk)}`;
+                        const audio = new Audio(googleTtsUrl);
+                        currentTtsAudio = audio;
+                        
+                        audio.volume = parseFloat(localStorage.getItem('ziyrakSpeechVolume') || '1.0');
+                        audio.playbackRate = parseFloat(localStorage.getItem('ziyrakSpeechRate') || '1.0');
+                        
+                        audio.onended = () => {
+                            onFinished();
+                        };
+                        
+                        audio.onerror = (e) => {
+                            console.error("Google TTS error, falling back to Web Speech Synthesis:", e);
+                            // Layer 3: Offline Local Web Speech Synthesis Fallback
+                            fallbackWebSpeech(textChunk, onFinished);
+                        };
+                        
+                        audio.play().catch(err => {
+                            console.warn("Google TTS play blocked, falling back to Web Speech Synthesis:", err);
+                            fallbackWebSpeech(textChunk, onFinished);
+                        });
+                    }
+                    
+                    playNextChunk();
+                    return;
+                }
+            } catch (err) {
+                console.error("Failed to initialize Google TTS, falling back:", err);
+            }
+            
+            // Native fallback
+            fallbackWebSpeech(cleanText);
+        }
+
+        function fallbackWebSpeech(cleanText, callback = null) {
+            if (!('speechSynthesis' in window)) {
+                if (callback) callback();
+                else setBodyState('idle');
+                return;
+            }
+            
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            const voices = window.speechSynthesis.getVoices();
+            const uzVoice = voices.find(voice => voice.lang.includes('uz') || voice.lang.includes('UZ'));
+            
+            if (uzVoice) {
+                utterance.voice = uzVoice;
+            } else {
+                utterance.lang = 'uz-UZ';
+            }
+            
+            utterance.rate = parseFloat(localStorage.getItem('ziyrakSpeechRate') || '1.0');
+            utterance.volume = parseFloat(localStorage.getItem('ziyrakSpeechVolume') || '1.0');
+            utterance.pitch = 1.0;
+            
+            utterance.onstart = () => {
+                setBodyState('speaking');
+            };
+            utterance.onend = () => {
+                if (callback) {
+                    callback();
+                } else {
+                    setBodyState('idle');
+                }
+            };
+            utterance.onerror = () => {
+                if (callback) {
+                    callback();
+                } else {
+                    setBodyState('idle');
+                }
+            };
+            
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function playAlarmSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                
+                const playChimeNote = (delay, freq, type = 'sine', volume = 0.15) => {
+                    const osc = audioCtx.createOscillator();
+                    const gainNode = audioCtx.createGain();
+                    
+                    osc.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+                    
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                    
+                    gainNode.gain.setValueAtTime(0, audioCtx.currentTime + delay);
+                    gainNode.gain.linearRampToValueAtTime(volume, audioCtx.currentTime + delay + 0.05);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + 0.8);
+                    
+                    osc.start(audioCtx.currentTime + delay);
+                    osc.stop(audioCtx.currentTime + delay + 0.9);
+                };
+                
+                // Play polyphonic major 7th chord arpeggio with high harmonic clarity
+                playChimeNote(0, 523.25, 'sine', 0.12);     // C5
+                playChimeNote(0.1, 659.25, 'sine', 0.12);   // E5
+                playChimeNote(0.2, 783.99, 'sine', 0.12);   // G5
+                playChimeNote(0.3, 987.77, 'triangle', 0.08); // B5 (adds a sweet high sparkle)
+                
+                playChimeNote(0.6, 523.25, 'sine', 0.12);
+                playChimeNote(0.7, 659.25, 'sine', 0.12);
+                playChimeNote(0.8, 783.99, 'sine', 0.12);
+                playChimeNote(0.9, 987.77, 'triangle', 0.08);
+            } catch (e) {
+                console.error("Audio API error:", e);
+            }
+        }
+
+        function triggerReminderAlert(text, timeLabel) {
+            playAlarmSound();
+            speakText(`Diqqat, eslatma: ${text}`);
+            
+            const modal = document.createElement('div');
+            modal.style.position = 'fixed';
+            modal.style.top = '0';
+            modal.style.left = '0';
+            modal.style.width = '100vw';
+            modal.style.height = '100vh';
+            modal.style.backgroundColor = 'rgba(3, 7, 12, 0.9)';
+            modal.style.backdropFilter = 'blur(20px)';
+            modal.style.zIndex = '9999';
+            modal.style.display = 'flex';
+            modal.style.flexDirection = 'column';
+            modal.style.alignItems = 'center';
+            modal.style.justifyContent = 'center';
+            modal.style.color = '#fff';
+            modal.style.fontFamily = "'Outfit', sans-serif";
+            modal.style.animation = 'fade-in 0.5s ease-out';
+            
+            modal.innerHTML = `
+                <div style="text-align: center; max-width: 500px; padding: 40px; border-radius: 24px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(56, 189, 248, 0.2); box-shadow: 0 0 50px rgba(56, 189, 248, 0.25); display: flex; flex-direction: column; align-items: center; backdrop-filter: blur(20px);">
+                    <div class="pulse-alarm-container" style="width: 80px; height: 80px; border-radius: 50%; background: rgba(56, 189, 248, 0.1); border: 2px solid #38bdf8; display: flex; align-items: center; justify-content: center; margin-bottom: 24px; animation: alarm-pulse 1s infinite;">
+                        <svg viewBox="0 0 24 24" style="width: 40px; height: 40px; fill: #38bdf8; animation: bell-shake 0.8s infinite ease-in-out; transform-origin: top center;">
+                            <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/>
+                        </svg>
+                    </div>
+                    <h2 style="font-size: 2rem; font-weight: 700; background: linear-gradient(45deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; margin-top: 0; letter-spacing: 2px;">ESLATMA</h2>
+                    <p style="font-size: 1.1rem; color: #94a3b8; margin-bottom: 20px; margin-top: 0;">${timeLabel}</p>
+                    <blockquote style="font-size: 1.4rem; font-weight: 500; color: #cbd5e1; border-left: 4px solid #38bdf8; background: rgba(56, 189, 248, 0.05); padding: 15px 25px; border-radius: 0 12px 12px 0; margin-bottom: 30px; font-style: italic; margin-top: 0; margin-left: 0; margin-right: 0; text-align: left; width: 100%; box-sizing: border-box;">
+                        "${text}"
+                    </blockquote>
+                    <div style="display: flex; gap: 12px; width: 100%; justify-content: center;">
+                        <button id="close-alarm-btn" style="flex: 1; padding: 14px 20px; border-radius: 12px; border: none; background: linear-gradient(45deg, #38bdf8, #818cf8); color: white; font-weight: 600; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 15px rgba(56, 189, 248, 0.3); transition: all 0.2s;">Tushunarli</button>
+                        <button id="snooze-alarm-btn" style="flex: 1; padding: 14px 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #cbd5e1; font-weight: 500; font-size: 1rem; cursor: pointer; transition: all 0.2s; backdrop-filter: blur(8px);">Keyinroq (1 daq)</button>
+                    </div>
+                </div>
+                <style>
+                    @keyframes alarm-pulse {
+                        0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.4); }
+                        70% { transform: scale(1.1); box-shadow: 0 0 0 15px rgba(56, 189, 248, 0); }
+                        100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+                    }
+                    @keyframes bell-shake {
+                        0%, 100% { transform: rotate(0); }
+                        15% { transform: rotate(15deg); }
+                        30% { transform: rotate(-12deg); }
+                        45% { transform: rotate(10deg); }
+                        60% { transform: rotate(-8deg); }
+                        75% { transform: rotate(5deg); }
+                        85% { transform: rotate(-3deg); }
+                    }
+                    @keyframes fade-in {
+                        from { opacity: 0; }
+                        to { opacity: 1; }
+                    }
+                </style>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            modal.querySelector('#close-alarm-btn').addEventListener('click', () => {
+                modal.style.animation = 'fade-in 0.3s ease-out reverse';
+                setTimeout(() => modal.remove(), 280);
+            });
+
+            modal.querySelector('#snooze-alarm-btn').addEventListener('click', () => {
+                modal.style.animation = 'fade-in 0.3s ease-out reverse';
+                setTimeout(() => modal.remove(), 280);
+                
+                // Snooze for 60 seconds
+                const snoozeDelayMs = 60 * 1000;
+                speakText("Eslatma bir daqiqaga qoldirildi");
+                
+                setTimeout(() => {
+                    triggerReminderAlert(text, "Keyinroqqa qoldirilgan eslatma (1 daq)");
+                }, snoozeDelayMs);
+            });
+            
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification("Ziyrak - Eslatma!", {
+                    body: text,
+                });
+            }
+        }
+
+        async function sendCommandToZiyrak(text) {
+            window.speechSynthesis.cancel();
+            setBodyState('thinking');
+            userTextDiv.innerText = `Siz: "${text}"`;
+            ziyrakTextDiv.innerText = "Ziyrak o‘ylamoqda...";
+            
+            // Clear widgets
+            widgetsContainer.style.display = 'none';
+            widgetsContainer.innerHTML = '';
+            
+            try {
+                const response = await fetch('/api/ziyrak', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ savol: text })
+                });
+                
+                const data = await response.json();
+                
+                if (data.action) {
+                    if (data.action === "play_youtube") {
+                        let url = `https://www.youtube.com/watch?v=${data.params.video_id}&autoplay=1`;
+                        ziyrakTextDiv.innerHTML = `Musiqa ijro etilmoqda... <br><span style="font-size: 0.9em; color: #94a3b8;">Agar avtomatik ochilmasa, <a href="${url}" target="_blank" style="color: #38bdf8; text-decoration: underline;">bu yerni bosing</a>.</span>`;
+                        speakText("Musiqa ijro etilmoqda");
+                        setTimeout(() => { window.open(url, "_blank"); }, 100);
+                    } else if (data.action === "open_youtube") {
+                        let url = "https://www.youtube.com";
+                        if (data.params && data.params.query) {
+                            url += `/results?search_query=${encodeURIComponent(data.params.query)}`;
+                        }
+                        ziyrakTextDiv.innerHTML = `YouTube ochilmoqda... <br><span style="font-size: 0.9em; color: #94a3b8;">Agar avtomatik ochilmasa, <a href="${url}" target="_blank" style="color: #38bdf8; text-decoration: underline;">bu yerni bosing</a>.</span>`;
+                        speakText("Yutub ochilmoqda");
+                        setTimeout(() => { window.open(url, "_blank"); }, 100);
+                    } else if (data.action === "send_telegram") {
+                        let tgUrl = `tg://resolve?`;
+                        if (data.params.username.startsWith("+") || !isNaN(data.params.username)) {
+                            tgUrl += `phone=${data.params.username}`;
+                        } else {
+                            let username = data.params.username.replace("@", "");
+                            tgUrl += `domain=${username}`;
+                        }
+                        tgUrl += `&text=${encodeURIComponent(data.params.text)}`;
+                        ziyrakTextDiv.innerHTML = `Telegram ochilmoqda... <br><span style="font-size: 0.9em; color: #94a3b8;">Agar avtomatik ochilmasa, <a href="${tgUrl}" style="color: #38bdf8; text-decoration: underline;">bu yerni bosing</a>.</span>`;
+                        speakText("Telegram ochilmoqda");
+                        setTimeout(() => { window.location.href = tgUrl; }, 100);
+                    } else if (data.action === "set_reminder") {
+                        ziyrakTextDiv.innerHTML = marked.parse(data.matn);
+                        speakText(data.matn);
+                        
+                        const delayMs = Math.max(1000, data.params.delay_seconds * 1000);
+                        setTimeout(() => {
+                            triggerReminderAlert(data.params.reminder_text, data.params.time_label);
+                        }, delayMs);
+                    } else if (data.action === "show_weather") {
+                        const wp = data.params;
+                        let weatherIcon = "🌤️";
+                        const descLower = wp.desc.toLowerCase();
+                        if (descLower.includes("quyosh") || descLower.includes("ochiq") || descLower.includes("sunny") || descLower.includes("clear")) {
+                            weatherIcon = "☀️";
+                        } else if (descLower.includes("yomg") || descLower.includes("yomg'ir") || descLower.includes("rain") || descLower.includes("drizzle")) {
+                            weatherIcon = "🌧️";
+                        } else if (descLower.includes("bulut") || descLower.includes("overcast") || descLower.includes("cloud")) {
+                            weatherIcon = "☁️";
+                        } else if (descLower.includes("qor") || descLower.includes("snow") || descLower.includes("sleet")) {
+                            weatherIcon = "❄️";
+                        } else if (descLower.includes("tuman") || descLower.includes("fog") || descLower.includes("mist")) {
+                            weatherIcon = "🌫️";
+                        }
+                        
+                        widgetsContainer.innerHTML = `
+                            <div class="glass-widget">
+                                <div class="weather-main">
+                                    <div>
+                                        <h3 style="font-size: 1.25rem; font-weight: 700; color: #f8fafc; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
+                                            <svg viewBox="0 0 24 24" style="width: 20px; height: 20px; fill: #38bdf8;">
+                                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                                            </svg>
+                                            ${wp.city}
+                                        </h3>
+                                        <p style="font-size: 0.95rem; color: #94a3b8; margin: 0; text-transform: capitalize;">${wp.desc}</p>
+                                    </div>
+                                    <div class="weather-temp-container">
+                                        <span style="font-size: 2.8rem; display: block; filter: drop-shadow(0 0 10px rgba(255,255,255,0.25));">${weatherIcon}</span>
+                                        <span class="weather-temp">${wp.temp}°C</span>
+                                    </div>
+                                </div>
+                                <div class="weather-details">
+                                    <div class="weather-detail-item">
+                                        <span>💧 Namlik:</span> ${wp.humidity}%
+                                    </div>
+                                    <div class="weather-detail-item">
+                                        <span>💨 Shamol:</span> ${wp.wind} km/s
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        widgetsContainer.style.display = 'block';
+                        
+                        ziyrakTextDiv.innerHTML = marked.parse(data.matn);
+                        speakText(data.matn);
+                    } else if (data.action === "show_currency") {
+                        const cp = data.params;
+                        
+                        const renderCard = (flag, code, name, ccyData) => {
+                            if (!ccyData) return '';
+                            const diffVal = parseFloat(ccyData.Diff);
+                            const isUp = diffVal >= 0;
+                            const diffClass = isUp ? 'diff-up' : 'diff-down';
+                            const diffArrow = isUp ? '▲' : '▼';
+                            const diffSign = isUp ? '+' : '';
+                            
+                            return `
+                                <div class="currency-card">
+                                    <span class="currency-flag">${flag}</span>
+                                    <div class="currency-ccy">${code}</div>
+                                    <div class="currency-rate">${ccyData.Rate} UZS</div>
+                                    <div class="currency-diff ${diffClass}">
+                                        <span>${diffArrow}</span> ${diffSign}${ccyData.Diff}
+                                    </div>
+                                </div>
+                            `;
+                        };
+                        
+                        widgetsContainer.innerHTML = `
+                            <div class="glass-widget">
+                                <h3 style="font-size: 1.1rem; font-weight: 700; color: #f8fafc; margin-bottom: 15px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                    <span>📈</span> Markaziy Bank Valyuta Kurslari
+                                </h3>
+                                <div class="currency-grid">
+                                    ${renderCard('🇺🇸', 'USD', 'Dollar', cp.usd)}
+                                    ${renderCard('🇪🇺', 'EUR', 'Evro', cp.eur)}
+                                    ${renderCard('🇷🇺', 'RUB', 'Rubl', cp.rub)}
+                                </div>
+                            </div>
+                        `;
+                        widgetsContainer.style.display = 'block';
+                        
+                        ziyrakTextDiv.innerHTML = marked.parse(data.matn);
+                        speakText(data.matn);
+                    }
+                } else {
+                    ziyrakTextDiv.innerHTML = marked.parse(data.matn);
+                    speakText(data.matn);
+                }
+            } catch (err) {
+                ziyrakTextDiv.innerText = "Xatolik: Server bilan aloqa bog'lanmadi.";
+                speakText("Server bilan aloqa bog'lanmadi");
+            }
+        }
+
+        recognition.onresult = (event) => {
+            interactionBox.classList.remove('listening');
+            stopVisualizer();
+            
+            let cleanedText = "";
+            for (let i = event.resultIndex; i < event.results.length; ++i) {
+                if (event.results[i].isFinal) {
+                    cleanedText += event.results[i][0].transcript;
+                }
+            }
+            if (!cleanedText) cleanedText = event.results[0][0].transcript;
+            
+            sendCommandToZiyrak(cleanedText);
+        };
+
+        recognition.onerror = () => {
+            interactionBox.classList.remove('listening');
+            stopVisualizer();
+            ziyrakTextDiv.innerText = "Ovozni eshitib bo'lmadi. Qayta urinib ko'ring yoki pastdagi maydonga yozing.";
+            speakText("Ovozni eshitib bo'lmadi");
+        };
+
+        sendBtn.addEventListener('click', () => {
+            const text = manualInput.value.trim();
+            if (text) {
+                sendCommandToZiyrak(text);
+                manualInput.value = "";
+            }
+        });
+
+        manualInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendBtn.click();
+            }
+        });
+
+        // Bind Quick Reply Action click listeners (Phase 3)
+        document.querySelectorAll('.quick-reply-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const command = btn.getAttribute('data-command');
+                sendCommandToZiyrak(command);
+            });
+        });
+        // Start the wake word listener on page load
+        startWakeWordListener();
+    </script>
+</body>
+</html>

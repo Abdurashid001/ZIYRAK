@@ -1,0 +1,25 @@
+# Virtual environment
+venv/
+ENV/
+env/
+.venv/
+
+# Environment variables / secrets
+.env
+
+# Telegram session files
+*.session
+*.session-journal
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE files
+.idea/
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
